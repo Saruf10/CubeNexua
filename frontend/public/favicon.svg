@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CUBE Nexus">
+  <rect width="64" height="64" rx="14" fill="#102D46"/>
+  <g fill="none" stroke="#F6F8FA" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M32 12 50 21.4 32 30.8 14 21.4 32 12Z"/>
+    <path d="M14 21.4v21.2L32 52V30.8L14 21.4Z"/>
+    <path d="M50 21.4v21.2L32 52V30.8l18-9.4Z"/>
+    <path d="M21.5 28.6v7.6l4.4 2.4" stroke-width="1.8" opacity=".55" stroke-linecap="round"/>
+  </g>
+  <circle cx="32" cy="12" r="3" fill="#18A6A0"/>
+  <circle cx="14" cy="21.4" r="3" fill="#18A6A0"/>
+  <circle cx="50" cy="21.4" r="3" fill="#18A6A0"/>
+</svg>

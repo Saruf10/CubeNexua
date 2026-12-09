@@ -1,0 +1,86 @@
+# CUBE Nexus compose stack.
+#
+# This file is a deployment starting point and was not executed in the
+# environment where this release was built. Validate it in your own pipeline.
+#
+# Usage:
+#   export DOWNLOAD_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
+#   export ADMIN_API_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(40))")
+#   docker compose -f deploy/docker-compose.yml up --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cube
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cube-change-me}
+      POSTGRES_DB: cube_nexus
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cube -d cube_nexus"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ENVIRONMENT: production
+      QUEUE_MODE: external
+      DATABASE_URL: postgresql+psycopg://cube:${POSTGRES_PASSWORD:-cube-change-me}@db:5432/cube_nexus
+      STORAGE_DIR: /data/storage
+      DOWNLOAD_SECRET: ${DOWNLOAD_SECRET:?set DOWNLOAD_SECRET}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?set ADMIN_API_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      TRUST_PROXY: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment:
+      ENVIRONMENT: production
+      QUEUE_MODE: external
+      DATABASE_URL: postgresql+psycopg://cube:${POSTGRES_PASSWORD:-cube-change-me}@db:5432/cube_nexus
+      STORAGE_DIR: /data/storage
+      DOWNLOAD_SECRET: ${DOWNLOAD_SECRET:?set DOWNLOAD_SECRET}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?set ADMIN_API_KEY}
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  db:
+  storage:

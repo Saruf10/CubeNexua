@@ -1,0 +1,33 @@
+# Dependencies & virtual environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Local secrets & runtime data
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+pytest-last.out
+
+# Local bundled binaries
+LibreOffice-full/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
